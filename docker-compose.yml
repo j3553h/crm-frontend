@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    networks:
+      - crm
+
+networks:
+  crm:
+    external: true
+    name: crm-backend_default
