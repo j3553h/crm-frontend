@@ -4,7 +4,7 @@ import Companies from './pages/Companies'
 import Activities from './pages/Activities'
 import './App.css'
 
-const navLinkClass = ({ isActive }) =>
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
     isActive
       ? 'bg-slate-900 text-white'

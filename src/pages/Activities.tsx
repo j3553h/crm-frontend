@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import type { Activity, ActivityType, Customer } from "../types";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const ACTIVITY_TYPES = ["Call", "Email", "Meeting", "Note"];
+const ACTIVITY_TYPES: ActivityType[] = ["Call", "Email", "Meeting", "Note"];
 
-const typeStyles = {
+
+const typeStyles: Record<ActivityType, string> = {
   Call: "bg-blue-100 text-blue-700",
   Email: "bg-amber-100 text-amber-700",
   Meeting: "bg-green-100 text-green-700",
@@ -12,7 +14,7 @@ const typeStyles = {
   Unknown: "bg-slate-100 text-slate-500",
 };
 
-function formatDate(value) {
+function formatDate(value: string) {
   // Backend stores UTC; add "Z" if it's missing so the browser converts to local time
   const iso = value.endsWith("Z") ? value : `${value}Z`;
   return new Date(iso).toLocaleString(undefined, {
@@ -25,14 +27,14 @@ function formatDate(value) {
 }
 
 function Activities() {
-  const [activities, setActivities] = useState([]);
-  const [customers, setCustomers] = useState([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [customerId, setCustomerId] = useState("");
-  const [type, setType] = useState("Call");
+  const [type, setType] = useState<ActivityType>("Call");
   const [description, setDescription] = useState("");
-  const [editingActivityId, setEditingActivityId] = useState(null);
+  const [editingActivityId, setEditingActivityId] = useState<number | null>(null);
 
   async function fetchData() {
     try {
@@ -41,12 +43,12 @@ function Activities() {
         fetch(`${API_URL}/customers`),
       ]);
 
-      const activitiesData = await activitiesRes.json();
-      const customersData = await customersRes.json();
+      const activitiesData: Activity[] = await activitiesRes.json();
+      const customersData: Customer[] = await customersRes.json();
 
       // Newest first
       activitiesData.sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
 
       setActivities(activitiesData);
@@ -69,14 +71,14 @@ function Activities() {
     setDescription("");
   }
 
-  function startEdit(activity) {
+  function startEdit(activity: Activity) {
     setEditingActivityId(activity.id);
-    setCustomerId(activity.customerId);
+    setCustomerId(String(activity.customerId));
     setType(activity.type);
     setDescription(activity.description ?? "");
   }
 
-  async function handleDelete(id) {
+  async function handleDelete(id: number) {
     try {
       await fetch(`${API_URL}/activities/${id}`, { method: "DELETE" });
       setActivities(activities.filter((a) => a.id !== id));
@@ -85,7 +87,7 @@ function Activities() {
     }
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!editingActivityId && !customerId) {
@@ -147,7 +149,7 @@ function Activities() {
 
         <select
           value={type}
-          onChange={(e) => setType(e.target.value)}
+          onChange={(e) => setType(e.target.value as ActivityType)}
           className="border border-slate-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-400"
         >
           {ACTIVITY_TYPES.map((t) => (

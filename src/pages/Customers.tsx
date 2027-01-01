@@ -1,20 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import type { Customer, Company } from "../types";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Customers() {
-  const [customers, setCustomers] = useState([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [companies, setCompanies] = useState([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
   const [companyId, setCompanyId] = useState("");
-  const [editingCustomerId, setEditingCustomerId] = useState(null);
+  const [editingCustomerId, setEditingCustomerId] = useState<number | null>(null);
 
   async function fetchCustomers() {
     try {
       const response = await fetch(`${API_URL}/customers`);
-      const data = await response.json();
+      const data: Customer[] = await response.json();
 
       setCustomers(data);
 
@@ -33,7 +34,7 @@ function Customers() {
     fetchCustomers();
   }, []);
 
-  async function handleDelete(id) {
+  async function handleDelete(id: number) {
     try {
       await fetch(`${API_URL}/customers/${id}`, {
         method: "DELETE",
@@ -45,7 +46,7 @@ function Customers() {
     }
   }
 
-  function startEdit(customer) {
+  function startEdit(customer: Customer) {
     setEditingCustomerId(customer.id);
 
     setName(customer.name);
@@ -55,10 +56,10 @@ function Customers() {
       (company) => company.name === customer.companyName,
     );
 
-    setCompanyId(matchingCompany ? matchingCompany.id : "");
+    setCompanyId(matchingCompany ? String(matchingCompany.id) : "");
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const newCustomer = {
