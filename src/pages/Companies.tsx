@@ -1,19 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import type { Company } from "../types";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Companies() {
-  const [companies, setCompanies] = useState([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
-  const [editingCompanyId, setEditingCompanyId] = useState(null);
+  const [editingCompanyId, setEditingCompanyId] = useState<number | null>(null);
 
   async function fetchCompanies() {
     try {
       const response = await fetch(`${API_URL}/companies`);
-      const data = await response.json();
+      const data: Company[] = await response.json();
       setCompanies(data);
     } catch (error) {
       console.error("Error fetching companies:", error);
@@ -32,13 +33,13 @@ function Companies() {
     setIndustry("");
   }
 
-  function startEdit(company) {
+  function startEdit(company: Company) {
     setEditingCompanyId(company.id);
     setName(company.name);
     setIndustry(company.industry ?? "");
   }
 
-  async function handleDelete(id) {
+  async function handleDelete(id: number) {
     try {
       const response = await fetch(`${API_URL}/companies/${id}`, {
         method: "DELETE",
@@ -55,7 +56,7 @@ function Companies() {
     }
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const company = { name, industry };
